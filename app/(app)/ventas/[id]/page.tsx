@@ -70,6 +70,8 @@ export default async function VentaPage({
               <table>
                 <tbody>
                   <tr><td>Lugar o cliente</td><td className="num">{venta.lugar ?? "—"}</td></tr>
+                  <tr><td>NIT</td><td className="num">{venta.nit}</td></tr>
+                  <tr><td>Factura</td><td className="num">{venta.facturada_en ? <span className="pill pill-ok">Facturada</span> : <Link href="/facturas">Pendiente</Link>}</td></tr>
                   <tr><td>Costo de los productos</td><td className="num">{money(costo)}</td></tr>
                   <tr><td>Ganancia bruta</td><td className="num pos"><b>{money(venta.total - costo)}</b></td></tr>
                   <tr><td>Caja</td><td className="num">{venta.corte_id ? <Link href={`/cajas/${venta.corte_id}`}>#{venta.corte_id}</Link> : "Sin caja"}</td></tr>
