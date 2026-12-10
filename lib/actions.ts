@@ -1,11 +1,13 @@
 "use server";
 
-import { cookies } from "next/headers";
+import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { db } from "@/lib/db";
 import { parseAmount } from "@/lib/format";
 import { normalizarNit } from "@/lib/facturas";
+import { crearCheckout, recurrenteConfigurado } from "@/lib/recurrente";
+import { conciliarCobro } from "@/lib/cobros";
 import {
   SESSION_COOKIE,
   SESSION_DAYS,
@@ -288,4 +290,73 @@ export async function marcarFacturadas(ids: number[], facturadas: boolean): Prom
   if (error) return { ok: false, error: error.message };
   refreshAll();
   return { ok: true };
+}
+
+// ───────────── POS: links de pago de Recurrente ─────────────
+
+export type PosState = {
+  ok: boolean;
+  message: string;
+  link?: { id: string; url: string; concepto: string; monto: number; cliente: string | null; telefono: string | null };
+} | null;
+
+async function siteUrl() {
+  const h = await headers();
+  const host = h.get("x-forwarded-host") ?? h.get("host") ?? "semillamia.vercel.app";
+  const proto = h.get("x-forwarded-proto") ?? (host.startsWith("localhost") ? "http" : "https");
+  return `${proto}://${host}`;
+}
+
+export async function crearCobro(_prev: PosState, form: FormData): Promise<PosState> {
+  await requireSession();
+  const concepto = text(form.get("concepto"), 120);
+  const monto = parseAmount(form.get("monto"));
+  const cliente = text(form.get("cliente"), 120);
+  const telefono = String(form.get("telefono") ?? "").replace(/[^\d+]/g, "").slice(0, 20) || null;
+  const nota = text(form.get("nota"), 500);
+
+  if (!concepto) return { ok: false, message: "Escribe el concepto del cobro." };
+  if (monto == null || monto < 5) return { ok: false, message: "El monto debe ser de al menos Q5.00 (mínimo de Recurrente)." };
+  if (monto > 100000) return { ok: false, message: "El monto es demasiado alto. Revisa la cantidad." };
+  if (!recurrenteConfigurado()) return { ok: false, message: "Falta configurar la llave de Recurrente (RECURRENTE_SECRET_KEY) en Vercel." };
+
+  const { data: row, error } = await db()
+    .from("cobros")
+    .insert({ concepto, monto, cliente, telefono, nota })
+    .select("id")
+    .single();
+  if (error || !row) return { ok: false, message: `No se pudo guardar el cobro: ${error?.message ?? "error desconocido"}` };
+
+  const site = await siteUrl();
+  try {
+    const checkout = await crearCheckout({
+      nombre: `Semilla Mía · ${concepto}`,
+      centavos: Math.round(monto * 100),
+      successUrl: `${site}/pago/gracias?cobro=${row.id}`,
+      cancelUrl: `${site}/pago/cancelado`,
+      metadata: { cobro_id: String(row.id), negocio: "semillamia" },
+    });
+    await db().from("cobros").update({ checkout_id: checkout.id || null, checkout_url: checkout.url }).eq("id", row.id);
+    revalidatePath("/pos");
+    return {
+      ok: true,
+      message: "Link de cobro creado.",
+      link: { id: String(row.id), url: checkout.url, concepto, monto, cliente, telefono },
+    };
+  } catch (e) {
+    await db().from("cobros").update({ estado: "fallido" }).eq("id", row.id);
+    return { ok: false, message: `Recurrente no generó el link: ${e instanceof Error ? e.message : "error"}` };
+  }
+}
+
+export async function cancelarCobro(id: string) {
+  await requireSession();
+  await db().from("cobros").update({ estado: "cancelado" }).eq("id", id).eq("estado", "pendiente");
+  revalidatePath("/pos");
+}
+
+export async function verificarCobro(id: string) {
+  await requireSession();
+  await conciliarCobro(id);
+  revalidatePath("/pos");
 }
