@@ -13,6 +13,7 @@ const P = {
   productos: "M21 8 12 3 3 8v8l9 5 9-5zM3 8l9 5 9-5M12 13v8",
   existencias: "M12 3 2 8l10 5 10-5zM2 13l10 5 10-5",
   movimientos: "M7 4 3 8l4 4M3 8h14M17 20l4-4-4-4M21 16H7",
+  pos: "M2 5h20v14H2zM2 10h20M6 15h4",
   facturas: "M14 2H6v20h12V6zM14 2v4h4M9 13h6M9 17h6M9 9h2",
   reportes: "M4 20V10M10 20V4M16 20v-7M22 20H2",
   menu: "M3 6h18M3 12h18M3 18h18",
@@ -34,6 +35,7 @@ const LINKS = [
   { href: "/productos", label: "Productos", icon: P.productos },
   { href: "/existencias", label: "Existencias", icon: P.existencias },
   { href: "/movimientos", label: "Movimientos", icon: P.movimientos },
+  { href: "/pos", label: "POS", icon: P.pos },
   { href: "/facturas", label: "Generar facturas", icon: P.facturas },
   { href: "/reportes", label: "Reportes", icon: P.reportes },
 ];
