@@ -20,6 +20,7 @@ export default function Pos({ productos, lugares }: { productos: Prod[]; lugares
   const [desc, setDesc] = useState("");
   const [recibido, setRecibido] = useState("");
   const [nota, setNota] = useState("");
+  const [nit, setNit] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [done, setDone] = useState<Extract<VentaResult, { ok: true }> | null>(null);
   const [pending, start] = useTransition();
@@ -61,7 +62,7 @@ export default function Pos({ productos, lugares }: { productos: Prod[]; lugares
   };
 
   const clear = () => {
-    setCart({}); setDesc(""); setRecibido(""); setNota(""); setError(null); setForma("efectivo");
+    setCart({}); setDesc(""); setRecibido(""); setNota(""); setNit(""); setError(null); setForma("efectivo");
   };
 
   const cobrar = () => {
@@ -75,6 +76,7 @@ export default function Pos({ productos, lugares }: { productos: Prod[]; lugares
         descuento,
         recibido: forma === "efectivo" ? rec : null,
         nota,
+        nit,
       });
       if (!res.ok) {
         setError(res.error);
@@ -151,6 +153,11 @@ export default function Pos({ productos, lugares }: { productos: Prod[]; lugares
             Lugar o cliente
             <input list="lugares" value={lugar} onChange={(e) => setLugar(e.target.value)} placeholder="Contduent, Parque 7, Casa…" maxLength={80} />
             <datalist id="lugares">{lugares.map((l) => <option key={l} value={l} />)}</datalist>
+          </label>
+
+          <label>
+            NIT para factura
+            <input value={nit} onChange={(e) => setNit(e.target.value)} placeholder="CF" maxLength={15} inputMode="text" autoComplete="off" />
           </label>
 
           <div className="pay" role="radiogroup" aria-label="Forma de pago">
