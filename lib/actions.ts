@@ -5,6 +5,7 @@ import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { db } from "@/lib/db";
 import { parseAmount } from "@/lib/format";
+import { normalizarNit } from "@/lib/facturas";
 import {
   SESSION_COOKIE,
   SESSION_DAYS,
@@ -83,6 +84,7 @@ export type VentaInput = {
   descuento: number;
   recibido: number | null;
   nota: string;
+  nit?: string;
 };
 
 export type VentaResult =
@@ -98,6 +100,8 @@ export async function registrarVenta(input: VentaInput): Promise<VentaResult> {
   if (!["efectivo", "transferencia", "tarjeta"].includes(input.forma_pago)) {
     return { ok: false, error: "Elige la forma de pago." };
   }
+  const nit = normalizarNit(input.nit);
+  if (!nit) return { ok: false, error: "El NIT no es válido. Escribe solo números (con K al final si la tiene) o CF." };
   const descuento = Math.max(0, Number(input.descuento) || 0);
   const recibido = input.forma_pago === "efectivo" && input.recibido != null ? Number(input.recibido) : null;
 
@@ -109,6 +113,7 @@ export async function registrarVenta(input: VentaInput): Promise<VentaResult> {
       descuento,
       recibido,
       nota: (input.nota ?? "").trim().slice(0, 300),
+      nit,
     },
   });
   if (error) return { ok: false, error: error.message };
@@ -258,4 +263,29 @@ export async function registrarAjuste(_prev: FormState, form: FormData): Promise
   if (error) return { error: error.message };
   refreshAll();
   return { ok: `Ajuste registrado: ${cantidad > 0 ? "+" : ""}${cantidad} unidades.` };
+}
+
+// ───────────── Facturas ─────────────
+
+export async function guardarNit(id: number, valor: string): Promise<{ ok: boolean; nit?: string; error?: string }> {
+  await requireSession();
+  const nit = normalizarNit(valor);
+  if (!nit) return { ok: false, error: "NIT no válido: solo números (con K al final si la tiene) o CF." };
+  const { error } = await db().from("ventas").update({ nit }).eq("id", Math.trunc(id));
+  if (error) return { ok: false, error: error.message };
+  revalidatePath("/facturas");
+  return { ok: true, nit };
+}
+
+export async function marcarFacturadas(ids: number[], facturadas: boolean): Promise<{ ok: boolean; error?: string }> {
+  await requireSession();
+  const limpios = ids.map((i) => Math.trunc(Number(i))).filter((i) => i > 0).slice(0, 1000);
+  if (limpios.length === 0) return { ok: false, error: "Selecciona al menos una venta." };
+  const { error } = await db()
+    .from("ventas")
+    .update({ facturada_en: facturadas ? new Date().toISOString() : null })
+    .in("id", limpios);
+  if (error) return { ok: false, error: error.message };
+  refreshAll();
+  return { ok: true };
 }
