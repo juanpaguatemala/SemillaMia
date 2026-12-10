@@ -1,0 +1,326 @@
+[
+{
+"fecha": "2026-12-03",
+"producto": "Maní garrapiñado",
+"unidades": 4,
+"lugar": "Cond Juan P"
+},
+{
+"fecha": "2026-12-03",
+"producto": "Marañón",
+"unidades": 1,
+"lugar": "Cond Juan P"
+},
+{
+"fecha": "2026-12-03",
+"producto": "Maní chile con limón",
+"unidades": 1,
+"lugar": "Cond Juan P"
+},
+{
+"fecha": "2026-12-03",
+"producto": "Maní salado",
+"unidades": 1,
+"lugar": "Cond Juan P"
+},
+{
+"fecha": "2026-12-03",
+"producto": "Maní chile con limón",
+"unidades": 1,
+"lugar": "Cris Araiz"
+},
+{
+"fecha": "2026-12-03",
+"producto": "Maní japonés",
+"unidades": 2,
+"lugar": "Cris Araiz"
+},
+{
+"fecha": "2026-12-03",
+"producto": "Maní garrapiñado",
+"unidades": 3,
+"lugar": "Cris Araiz"
+},
+{
+"fecha": "2026-12-03",
+"producto": "Mix de gomitas",
+"unidades": 2,
+"lugar": "Cris Araiz"
+},
+{
+"fecha": "2026-12-03",
+"producto": "Marañón",
+"unidades": 2,
+"lugar": "Cris Araiz"
+},
+{
+"fecha": "2026-12-03",
+"producto": "Macadamia",
+"unidades": 1,
+"lugar": "Cris Araiz"
+},
+{
+"fecha": "2026-12-03",
+"producto": "Maní garrapiñado",
+"unidades": 2,
+"lugar": "Casa"
+},
+{
+"fecha": "2026-12-04",
+"producto": "Mix de gomitas",
+"unidades": 1,
+"lugar": "Casa"
+},
+{
+"fecha": "2026-12-04",
+"producto": "Ositos",
+"unidades": 1,
+"lugar": "Casa"
+},
+{
+"fecha": "2026-12-05",
+"producto": "Maní chile con limón",
+"unidades": 2,
+"lugar": "Parque 7"
+},
+{
+"fecha": "2026-12-05",
+"producto": "Ositos",
+"unidades": 1,
+"lugar": "Parque 7"
+},
+{
+"fecha": "2026-12-07",
+"producto": "Macadamia",
+"unidades": 1,
+"lugar": "Emisoras Unidas"
+},
+{
+"fecha": "2026-12-07",
+"producto": "Maní chile con limón",
+"unidades": 1,
+"lugar": "Paquito"
+},
+{
+"fecha": "2026-12-07",
+"producto": "Maní salado",
+"unidades": 1,
+"lugar": "Paquito"
+},
+{
+"fecha": "2026-12-07",
+"producto": "Maní barbacoa",
+"unidades": 1,
+"lugar": "Paquito"
+},
+{
+"fecha": "2026-12-07",
+"producto": "Maní japonés",
+"unidades": 1,
+"lugar": "Paquito"
+},
+{
+"fecha": "2026-12-07",
+"producto": "Maní garrapiñado",
+"unidades": 1,
+"lugar": "Paquito"
+},
+{
+"fecha": "2026-12-07",
+"producto": "Mix de gomitas",
+"unidades": 1,
+"lugar": "Paquito"
+},
+{
+"fecha": "2026-12-07",
+"producto": "Maní chile con limón",
+"unidades": 1,
+"lugar": "Paola"
+},
+{
+"fecha": "2026-12-07",
+"producto": "Maní salado",
+"unidades": 1,
+"lugar": "Paola"
+},
+{
+"fecha": "2026-12-07",
+"producto": "Maní barbacoa",
+"unidades": 1,
+"lugar": "Paola"
+},
+{
+"fecha": "2026-12-07",
+"producto": "Maní garrapiñado",
+"unidades": 1,
+"lugar": "Paola"
+},
+{
+"fecha": "2026-12-07",
+"producto": "Ositos",
+"unidades": 1,
+"lugar": "Paola"
+},
+{
+"fecha": "2026-12-07",
+"producto": "Maní garrapiñado",
+"unidades": 1,
+"lugar": "Emisoras Unidas"
+},
+{
+"fecha": "2026-12-07",
+"producto": "Habas peladas con sal",
+"unidades": 3,
+"lugar": "Contduent"
+},
+{
+"fecha": "2026-12-07",
+"producto": "Maní chile con limón",
+"unidades": 4,
+"lugar": "Contduent"
+},
+{
+"fecha": "2026-12-07",
+"producto": "Maní garrapiñado",
+"unidades": 2,
+"lugar": "Contduent"
+},
+{
+"fecha": "2026-12-07",
+"producto": "Ositos",
+"unidades": 2,
+"lugar": "Contduent"
+},
+{
+"fecha": "2026-12-07",
+"producto": "Mix de gomitas",
+"unidades": 1,
+"lugar": "Contduent"
+},
+{
+"fecha": "2026-12-07",
+"producto": "Maní barbacoa",
+"unidades": 2,
+"lugar": "Contduent"
+},
+{
+"fecha": "2026-12-07",
+"producto": "Maní salado",
+"unidades": 2,
+"lugar": "Contduent"
+},
+{
+"fecha": "2026-12-07",
+"producto": "Maní horneado sin sal",
+"unidades": 1,
+"lugar": "Contduent"
+},
+{
+"fecha": "2026-12-07",
+"producto": "Maní japonés",
+"unidades": 4,
+"lugar": "Contduent"
+},
+{
+"fecha": "2026-12-07",
+"producto": "Maní chile con limón",
+"unidades": 1,
+"lugar": "Contduent"
+},
+{
+"fecha": "2026-12-07",
+"producto": "Maní salado",
+"unidades": 1,
+"lugar": "Contduent"
+},
+{
+"fecha": "2026-12-05",
+"producto": "Maní chile con limón",
+"unidades": 2,
+"lugar": "Parque 7"
+},
+{
+"fecha": "2026-12-08",
+"producto": "Maní chile con limón",
+"unidades": 1,
+"lugar": "Contduent"
+},
+{
+"fecha": "2026-12-08",
+"producto": "Maní japonés",
+"unidades": 1,
+"lugar": "Contduent"
+},
+{
+"fecha": "2026-12-08",
+"producto": "Ositos",
+"unidades": 1,
+"lugar": "Contduent"
+},
+{
+"fecha": "2026-12-08",
+"producto": "Maní salado",
+"unidades": 1,
+"lugar": "Contduent"
+},
+{
+"fecha": "2026-12-08",
+"producto": "Maní japonés",
+"unidades": 1,
+"lugar": "Contduent"
+},
+{
+"fecha": "2026-12-08",
+"producto": "Maní japonés",
+"unidades": 1,
+"lugar": "Contduent"
+},
+{
+"fecha": "2026-12-08",
+"producto": "Habas peladas con sal",
+"unidades": 1,
+"lugar": "Contduent"
+},
+{
+"fecha": "2026-12-08",
+"producto": "Macadamia",
+"unidades": 1,
+"lugar": "Contduent"
+},
+{
+"fecha": "2026-12-08",
+"producto": "Maní barbacoa",
+"unidades": 1,
+"lugar": "Contduent"
+},
+{
+"fecha": "2026-12-08",
+"producto": "Ositos",
+"unidades": 1,
+"lugar": "Contduent"
+},
+{
+"fecha": "2026-12-08",
+"producto": "Mix de gomitas",
+"unidades": 7,
+"lugar": "Contduent"
+},
+{
+"fecha": "2026-12-08",
+"producto": "Ositos",
+"unidades": 5,
+"lugar": "Contduent"
+},
+{
+"fecha": "2026-12-03",
+"producto": "Macadamia",
+"unidades": 1,
+"lugar": "Cond Juan P"
+},
+{
+"fecha": "2026-12-10",
+"producto": "Maní japonés",
+"unidades": 1,
+"lugar": "Juan Pablo"
+}
+]
