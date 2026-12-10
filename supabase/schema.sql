@@ -38,7 +38,9 @@ create table if not exists ventas (
   estado      text not null default 'completada' check (estado in ('completada','anulada')),
   corte_id    bigint references cortes(id),
   nota        text,
-  anulada_en  timestamptz
+  anulada_en  timestamptz,
+  nit         text not null default 'CF',
+  facturada_en timestamptz
 );
 create index if not exists ventas_fecha on ventas (fecha desc);
 
@@ -138,9 +140,10 @@ begin
 
   select id into v_corte from cortes where cerrado_en is null limit 1;
 
-  insert into ventas (lugar, forma_pago, subtotal, descuento, total, recibido, corte_id, nota)
+  insert into ventas (lugar, forma_pago, subtotal, descuento, total, recibido, corte_id, nota, nit)
   values (nullif(trim(p->>'lugar'), ''), v_forma, v_sub, v_desc, v_sub - v_desc,
-          nullif(p->>'recibido', '')::numeric, v_corte, nullif(trim(p->>'nota'), ''))
+          nullif(p->>'recibido', '')::numeric, v_corte, nullif(trim(p->>'nota'), ''),
+          coalesce(nullif(upper(trim(p->>'nit')), ''), 'CF'))
   returning id into v_id;
 
   insert into venta_items (venta_id, producto_id, cantidad, precio_unit, costo_unit)
