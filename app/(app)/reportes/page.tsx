@@ -1,9 +1,11 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { getExistencias, getVentas } from "@/lib/db";
-import { resumir } from "@/lib/stats";
+import { nombreFila, resumir } from "@/lib/stats";
 import { addDays, dayKey, dayLabel, formaPagoLabel, isDayKey, money, num, percent, startOfDay, startOfNextDay } from "@/lib/format";
 import { Bars, Kpi, PageTop } from "@/components/ui";
+import { resumenWhatsapp } from "@/lib/reporte";
+import Acciones from "./Acciones";
 
 export const metadata: Metadata = { title: "Reportes" };
 
@@ -29,10 +31,12 @@ export default async function ReportesPage({ searchParams }: { searchParams: Pro
     { label: "Este mes", desde: `${hoy.slice(0, 7)}-01`, hasta: hoy },
   ];
   const isPreset = (p: { desde: string; hasta: string }) => p.desde === desde && p.hasta === hasta;
+  const qs = new URLSearchParams({ ...(desde ? { desde } : {}), hasta }).toString();
+  const archivo = `reporte-semilla-mia-${desde ? `${desde}-a-${hasta}` : `hasta-${hasta}`}.pdf`;
 
   return (
     <>
-      <PageTop title="Reportes" />
+      <PageTop title="Reportes" actions={<Acciones pdfUrl={`/api/reporte-pdf?${qs}`} archivo={archivo} resumen={resumenWhatsapp(ventas, productos, desde, hasta)} />} />
       <main className="content">
         <form className="card toolbar" method="get">
           <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
@@ -72,8 +76,8 @@ export default async function ReportesPage({ searchParams }: { searchParams: Pro
               <tbody>
                 {r.porProducto.length === 0 && <tr><td colSpan={6} className="muted">Sin ventas en este periodo.</td></tr>}
                 {r.porProducto.map((p) => (
-                  <tr key={p.id}>
-                    <td><Link href={`/ventas?producto=${p.id}${desde ? `&desde=${desde}&hasta=${hasta}` : ""}`}>{nombre.get(p.id) ?? `#${p.id}`}</Link></td>
+                  <tr key={p.id ?? `esp-${p.etiqueta}`}>
+                    <td>{p.id ? <Link href={`/ventas?producto=${p.id}${desde ? `&desde=${desde}&hasta=${hasta}` : ""}`}>{nombreFila(p, nombre)}</Link> : <Link href="/ventas-especiales">{nombreFila(p, nombre)}</Link>}</td>
                     <td className="num">{num(p.unidades)}</td>
                     <td className="num">{money(p.total)}</td>
                     <td className="num muted">{money(p.costo)}</td>
@@ -82,7 +86,7 @@ export default async function ReportesPage({ searchParams }: { searchParams: Pro
                   </tr>
                 ))}
                 {r.porProducto.length > 0 && (
-                  <tr className="total"><td>Total</td><td className="num">{num(r.unidades)}</td><td className="num">{money(r.total)}</td><td className="num">{money(r.costo)}</td><td className="num">{money(r.ganancia)}</td><td className="num">{percent(margen)}</td></tr>
+                  <tr className="total"><td>Total</td><td className="num">{num(r.porProducto.reduce((s, p) => s + p.unidades, 0))}</td><td className="num">{money(r.total)}</td><td className="num">{money(r.costo)}</td><td className="num">{money(r.ganancia)}</td><td className="num">{percent(margen)}</td></tr>
                 )}
               </tbody>
             </table>
