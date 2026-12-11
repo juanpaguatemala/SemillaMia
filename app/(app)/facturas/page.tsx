@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { getExistencias, getVentas } from "@/lib/db";
 import { addDays, dateTime, dayKey, isDayKey, startOfDay, startOfNextDay } from "@/lib/format";
 import { PageTop } from "@/components/ui";
+import { describirVenta } from "@/lib/stats";
 import Facturador from "./Facturador";
 
 export const metadata: Metadata = { title: "Generar facturas" };
@@ -30,7 +31,7 @@ export default async function FacturasPage({ searchParams }: { searchParams: Pro
       lugar: v.lugar ?? "",
       nit: v.nit,
       total: v.total,
-      productos: v.items.map((i) => `${i.cantidad} × ${nombre.get(i.producto_id) ?? "#" + i.producto_id}`).join(", "),
+      productos: describirVenta(v, nombre),
       facturada: v.facturada_en ? dateTime(v.facturada_en) : null,
     }));
 
