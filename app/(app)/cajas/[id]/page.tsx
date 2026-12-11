@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getCorte, getExistencias, getVentas } from "@/lib/db";
-import { resumir } from "@/lib/stats";
+import { nombreFila, resumir } from "@/lib/stats";
 import { dateTime, formaPagoLabel, money, num } from "@/lib/format";
 import { Bars, Kpi, PageTop } from "@/components/ui";
 
@@ -41,7 +41,7 @@ export default async function CajaPage({ params }: { params: Promise<{ id: strin
             <Bars rows={r.porForma.map((f) => ({ name: formaPagoLabel(f.forma), value: f.total, note: `${f.ventas} ventas` }))} format={money} />
           </section>
           <section className="card"><h2 style={{ marginBottom: 12 }}>Productos</h2>
-            <Bars tone="cafe" rows={r.porProducto.map((p) => ({ name: nombre.get(p.id) ?? `#${p.id}`, value: p.unidades, note: money(p.total) }))} format={(n) => `${num(n)} u.`} />
+            <Bars tone="cafe" rows={r.porProducto.map((p) => ({ name: nombreFila(p, nombre), value: p.unidades, note: money(p.total) }))} format={(n) => `${num(n)} u.`} />
           </section>
         </div>
         <div className="table-wrap">
