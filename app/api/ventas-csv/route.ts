@@ -2,6 +2,7 @@ import { cookies } from "next/headers";
 import { getExistencias, getVentas } from "@/lib/db";
 import { addDays, dayKey, isDayKey, startOfDay, startOfNextDay, TZ } from "@/lib/format";
 import { SESSION_COOKIE, isValidSessionToken } from "@/lib/session";
+import { costoVenta } from "@/lib/stats";
 
 export const dynamic = "force-dynamic";
 
@@ -34,6 +35,15 @@ export async function GET(req: Request) {
   for (const v of [...ventas].reverse()) {
     if (lugar && (v.lugar ?? "") !== lugar) continue;
     if (forma && v.forma_pago !== forma) continue;
+    if (v.tipo === "especial") {
+      const n = v.cantidad_especial ?? 1;
+      rows.push([
+        String(v.id), fmt.format(new Date(v.fecha)), v.estado, v.lugar ?? "", v.forma_pago,
+        `★ ${v.nombre ?? "Venta especial"}`, String(n),
+        (v.total / n).toFixed(2), (costoVenta(v) / n).toFixed(2), "0.00", v.total.toFixed(2),
+      ]);
+      continue;
+    }
     v.items.forEach((i, k) => {
       rows.push([
         String(v.id), fmt.format(new Date(v.fecha)), v.estado, v.lugar ?? "", v.forma_pago,
