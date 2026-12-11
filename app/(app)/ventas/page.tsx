@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { getExistencias, getLugares, getVentas } from "@/lib/db";
-import { resumir } from "@/lib/stats";
+import { describirVenta, resumir } from "@/lib/stats";
 import { FORMAS_PAGO, addDays, dateTime, dayKey, formaPagoLabel, isDayKey, money, num, startOfDay, startOfNextDay } from "@/lib/format";
 import { PageTop } from "@/components/ui";
 
@@ -86,7 +86,7 @@ export default async function VentasPage({ searchParams }: { searchParams: Promi
                 <tr key={v.id} className={v.estado === "anulada" ? "dim" : ""}>
                   <td><Link href={`/ventas/${v.id}`}>{v.id}</Link></td>
                   <td style={{ whiteSpace: "nowrap" }}>{dateTime(v.fecha)}</td>
-                  <td>{v.items.map((i) => `${i.cantidad} × ${nombre.get(i.producto_id) ?? "#" + i.producto_id}`).join(", ")}</td>
+                  <td>{describirVenta(v, nombre)}</td>
                   <td>{v.lugar ?? <span className="muted">—</span>}</td>
                   <td>{formaPagoLabel(v.forma_pago)}</td>
                   <td className="num">
