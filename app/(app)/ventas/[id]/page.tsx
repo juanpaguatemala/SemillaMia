@@ -5,6 +5,7 @@ import { getExistencias, getVenta } from "@/lib/db";
 import { dateLong, formaPagoLabel, money } from "@/lib/format";
 import { PageTop } from "@/components/ui";
 import { AnularForm, PrintButton } from "./parts";
+import { costoExtras, costoVenta } from "@/lib/stats";
 
 export const metadata: Metadata = { title: "Venta" };
 
@@ -21,7 +22,9 @@ export default async function VentaPage({
   if (!venta) notFound();
   const productos = await getExistencias();
   const nombre = new Map(productos.map((p) => [p.id, p.nombre]));
-  const costo = venta.items.reduce((s, i) => s + i.cantidad * i.costo_unit, 0);
+  const costo = costoVenta(venta);
+  const especial = venta.tipo === "especial";
+  const n = venta.cantidad_especial ?? 1;
   const vuelto = venta.recibido != null ? venta.recibido - venta.total : null;
 
   return (
@@ -37,7 +40,13 @@ export default async function VentaPage({
             <hr />
             <table>
               <tbody>
-                {venta.items.map((i) => (
+                {especial && (
+                  <tr>
+                    <td>{n} × {venta.nombre ?? "Venta especial"}<br /><span className="muted small">{money(venta.total / n)} c/u</span></td>
+                    <td className="num">{money(venta.total)}</td>
+                  </tr>
+                )}
+                {!especial && venta.items.map((i) => (
                   <tr key={i.id}>
                     <td>{i.cantidad} × {nombre.get(i.producto_id) ?? `#${i.producto_id}`}<br /><span className="muted small">{money(i.precio_unit)} c/u</span></td>
                     <td className="num">{money(i.cantidad * i.precio_unit)}</td>
@@ -72,11 +81,22 @@ export default async function VentaPage({
                   <tr><td>Lugar o cliente</td><td className="num">{venta.lugar ?? "—"}</td></tr>
                   <tr><td>NIT</td><td className="num">{venta.nit}</td></tr>
                   <tr><td>Factura</td><td className="num">{venta.facturada_en ? <span className="pill pill-ok">Facturada</span> : <Link href="/facturas">Pendiente</Link>}</td></tr>
-                  <tr><td>Costo de los productos</td><td className="num">{money(costo)}</td></tr>
+                  {especial && <tr><td>Costo de productos del inventario</td><td className="num">{money(costo - costoExtras(venta))}</td></tr>}
+                  {especial && <tr><td>Costos adicionales</td><td className="num">{money(costoExtras(venta))}</td></tr>}
+                  <tr><td>{especial ? "Costo total" : "Costo de los productos"}</td><td className="num">{money(costo)}</td></tr>
                   <tr><td>Ganancia bruta</td><td className="num pos"><b>{money(venta.total - costo)}</b></td></tr>
                   <tr><td>Caja</td><td className="num">{venta.corte_id ? <Link href={`/cajas/${venta.corte_id}`}>#{venta.corte_id}</Link> : "Sin caja"}</td></tr>
                 </tbody>
               </table>
+              {especial && (
+                <div className="small">
+                  <p><b>Contenido ({n} {n === 1 ? "unidad" : "unidades"} en total):</b></p>
+                  <ul style={{ margin: "4px 0 0", paddingLeft: 18 }}>
+                    {venta.items.map((i) => <li key={i.id}>{i.cantidad} × {nombre.get(i.producto_id) ?? `#${i.producto_id}`} <span className="muted">({money(i.cantidad * i.costo_unit)})</span></li>)}
+                    {venta.extras.map((e, k) => <li key={k}>{e.cantidad} × {e.concepto} <span className="muted">({money(e.cantidad * e.costo_unit)})</span></li>)}
+                  </ul>
+                </div>
+              )}
               {venta.nota && <p className="muted">Nota: {venta.nota}</p>}
               <PrintButton auto={ticket === "1"} />
             </div>
