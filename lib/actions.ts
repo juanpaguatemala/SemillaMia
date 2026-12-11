@@ -360,3 +360,61 @@ export async function verificarCobro(id: string) {
   await conciliarCobro(id);
   revalidatePath("/pos");
 }
+
+// ───────────── Ventas especiales (canastas) ─────────────
+
+export type EspecialInput = {
+  nombre: string;
+  cantidad: number;
+  precio: number;
+  items: { producto_id: number; cantidad: number }[];
+  extras: { concepto: string; cantidad: number; costo: number }[];
+  lugar: string;
+  forma_pago: "efectivo" | "transferencia" | "tarjeta";
+  recibido: number | null;
+  nota: string;
+  nit?: string;
+};
+
+export async function registrarVentaEspecial(input: EspecialInput): Promise<VentaResult> {
+  await requireSession();
+  const nombre = (input.nombre ?? "").trim().slice(0, 80);
+  if (!nombre) return { ok: false, error: "Escribe el nombre, por ejemplo «Canasta navideña»." };
+  const cantidad = Math.trunc(Number(input.cantidad));
+  if (!(cantidad >= 1 && cantidad <= 1000)) return { ok: false, error: "La cantidad debe ser entre 1 y 1000." };
+  const precio = Math.round(Number(input.precio) * 100) / 100;
+  if (!(precio > 0)) return { ok: false, error: "Escribe el precio de venta por unidad." };
+  if (!["efectivo", "transferencia", "tarjeta"].includes(input.forma_pago)) return { ok: false, error: "Elige la forma de pago." };
+  const nit = normalizarNit(input.nit);
+  if (!nit) return { ok: false, error: "El NIT no es válido. Escribe solo números (con K al final si la tiene) o CF." };
+
+  const items = (input.items ?? [])
+    .map((i) => ({ producto_id: Math.trunc(Number(i.producto_id)), cantidad: Math.trunc(Number(i.cantidad)) }))
+    .filter((i) => i.producto_id > 0 && i.cantidad > 0);
+  const extras = (input.extras ?? [])
+    .map((e) => ({
+      concepto: String(e.concepto ?? "").trim().slice(0, 80),
+      cantidad: Math.round(Number(e.cantidad) * 100) / 100,
+      costo: Math.round(Number(e.costo) * 100) / 100,
+    }))
+    .filter((e) => e.concepto !== "" || e.costo > 0);
+  if (extras.some((e) => !e.concepto || !(e.cantidad > 0) || !(e.costo >= 0))) {
+    return { ok: false, error: "Cada costo adicional necesita concepto, cantidad y costo." };
+  }
+  if (items.length === 0 && extras.length === 0) return { ok: false, error: "Agrega al menos un producto o un costo." };
+
+  const recibido = input.forma_pago === "efectivo" && input.recibido != null ? Number(input.recibido) : null;
+  const { data, error } = await db().rpc("registrar_venta_especial", {
+    p: {
+      nombre, cantidad, precio, items, extras, nit, recibido,
+      lugar: (input.lugar ?? "").trim().slice(0, 80),
+      forma_pago: input.forma_pago,
+      nota: (input.nota ?? "").trim().slice(0, 300),
+    },
+  });
+  if (error) return { ok: false, error: error.message };
+  const id = Number(data);
+  const total = Math.round(precio * cantidad * 100) / 100;
+  refreshAll();
+  return { ok: true, id, total, vuelto: recibido != null ? Math.round((recibido - total) * 100) / 100 : null };
+}

@@ -27,6 +27,10 @@ export function filasDeVenta(
   tipoDte: string,
 ): (string | number)[][] {
   const id = v.nit && v.nit !== "CF" && /^\d+$/.test(v.nit) ? Number(v.nit) : v.nit || "CF";
+  if (v.tipo === "especial") {
+    const n = v.cantidad_especial ?? 1;
+    return [[id, "bien", tipoDte, n, v.nombre ?? "Venta especial", Math.round((v.total / n) * 100) / 100, 0]];
+  }
   const brutos = v.items.map((i) => i.cantidad * i.precio_unit);
   const totalBruto = brutos.reduce((s, x) => s + x, 0);
   let restante = Math.round(v.descuento * 100);

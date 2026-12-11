@@ -47,7 +47,12 @@ export type Venta = {
   nota: string | null;
   nit: string;
   facturada_en: string | null;
+  tipo: "normal" | "especial";
+  nombre: string | null;
+  cantidad_especial: number | null;
 };
+
+export type CostoExtra = { concepto: string; cantidad: number; costo_unit: number };
 
 export type VentaItem = {
   id: number;
@@ -142,7 +147,17 @@ const toVenta = (r: Record<string, unknown>): Venta => ({
   nota: (r.nota as string) ?? null,
   nit: (r.nit as string) || "CF",
   facturada_en: (r.facturada_en as string) ?? null,
+  tipo: r.tipo === "especial" ? "especial" : "normal",
+  nombre: (r.nombre as string) ?? null,
+  cantidad_especial: r.cantidad_especial == null ? null : n(r.cantidad_especial),
 });
+
+const toExtras = (r: Record<string, unknown>): CostoExtra[] =>
+  ((r.venta_costos as Record<string, unknown>[]) ?? []).map((c) => ({
+    concepto: String(c.concepto),
+    cantidad: n(c.cantidad),
+    costo_unit: n(c.costo_unit),
+  }));
 
 const toItem = (r: Record<string, unknown>): VentaItem => ({
   id: n(r.id),
@@ -153,7 +168,7 @@ const toItem = (r: Record<string, unknown>): VentaItem => ({
   costo_unit: n(r.costo_unit),
 });
 
-export type VentaConItems = Venta & { items: VentaItem[] };
+export type VentaConItems = Venta & { items: VentaItem[]; extras: CostoExtra[] };
 
 /** Ventas entre dos instantes (desde incluido, hasta excluido), con sus productos. */
 export async function getVentas(opts: {
@@ -162,7 +177,7 @@ export async function getVentas(opts: {
   corteId?: number;
 }): Promise<VentaConItems[]> {
   const rows = await all<Record<string, unknown>>((from, to) => {
-    let q = db().from("ventas").select("*, venta_items(*)").order("fecha", { ascending: false }).order("id", { ascending: false });
+    let q = db().from("ventas").select("*, venta_items(*), venta_costos(*)").order("fecha", { ascending: false }).order("id", { ascending: false });
     if (opts.desde) q = q.gte("fecha", opts.desde.toISOString());
     if (opts.hasta) q = q.lt("fecha", opts.hasta.toISOString());
     if (opts.corteId) q = q.eq("corte_id", opts.corteId);
@@ -171,15 +186,16 @@ export async function getVentas(opts: {
   return rows.map((r) => ({
     ...toVenta(r),
     items: ((r.venta_items as Record<string, unknown>[]) ?? []).map(toItem),
+    extras: toExtras(r),
   }));
 }
 
 export async function getVenta(id: number): Promise<VentaConItems | null> {
   const r = check(
-    await db().from("ventas").select("*, venta_items(*)").eq("id", id).maybeSingle(),
+    await db().from("ventas").select("*, venta_items(*), venta_costos(*)").eq("id", id).maybeSingle(),
   ) as Record<string, unknown> | null;
   if (!r) return null;
-  return { ...toVenta(r), items: ((r.venta_items as Record<string, unknown>[]) ?? []).map(toItem) };
+  return { ...toVenta(r), items: ((r.venta_items as Record<string, unknown>[]) ?? []).map(toItem), extras: toExtras(r) };
 }
 
 export async function getLugares(): Promise<string[]> {
@@ -258,10 +274,11 @@ export async function getMovimientos(opts: { productoId?: number; limit?: number
 export async function getVentasPorIds(ids: number[]): Promise<VentaConItems[]> {
   if (ids.length === 0) return [];
   const rows = await all<Record<string, unknown>>((from, to) =>
-    db().from("ventas").select("*, venta_items(*)").in("id", ids).order("fecha").order("id").range(from, to),
+    db().from("ventas").select("*, venta_items(*), venta_costos(*)").in("id", ids).order("fecha").order("id").range(from, to),
   );
   return rows.map((r) => ({
     ...toVenta(r),
     items: ((r.venta_items as Record<string, unknown>[]) ?? []).map(toItem),
+    extras: toExtras(r),
   }));
 }
