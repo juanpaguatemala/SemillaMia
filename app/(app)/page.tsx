@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { getCorteAbierto, getExistencias, getVentas } from "@/lib/db";
-import { resumir } from "@/lib/stats";
+import { nombreFila, resumir } from "@/lib/stats";
 import { dayKey, money, moneyShort, num, percent, startOfDay, startOfNextDay, dateTime } from "@/lib/format";
 import { Bars, Kpi, PageTop, StockPill } from "@/components/ui";
 
@@ -93,7 +93,7 @@ export default async function Inicio() {
             <div className="card-h"><h2 id="top">Lo más vendido</h2></div>
             <Bars
               tone="cafe"
-              rows={todo.porProducto.slice(0, 8).map((p) => ({ name: nombre.get(p.id) ?? `#${p.id}`, value: p.unidades, note: money(p.total) }))}
+              rows={[...todo.porProducto].sort((a, b) => b.unidades - a.unidades).slice(0, 8).map((p) => ({ name: nombreFila(p, nombre), value: p.unidades, note: money(p.total) }))}
               format={(n) => `${num(n)} u.`}
             />
           </section>
